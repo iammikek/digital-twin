@@ -1,0 +1,19 @@
+# Paths are relative to the repo root unless absolute.
+canon_dir: canon
+runtime_dir: runtime
+derived_dir: derived
+
+retrieval:
+  backend: lexical  # lexical is local, zero ML deps
+  top_k: 6
+  chunk_size: 800
+  chunk_overlap: 120
+
+generation:
+  # "off" | ollama
+  provider: "off"
+  # Used when provider is ollama
+  model: llama3.2
+  endpoint: http://127.0.0.1:11434
+  temperature: 0.2
+  max_tokens: 800

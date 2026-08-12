@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import Counter
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from sibling.canon import CanonDocument, canon_fingerprint, discover_canon
+from sibling.chunk import Chunk, chunk_corpus, chunks_to_jsonable
+from sibling.config import SiblingConfig
+
+TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9'_-]*", re.IGNORECASE)
+
+
+def tokenize(text: str) -> list[str]:
+    return [t.lower() for t in TOKEN_RE.findall(text)]
+
+
+@dataclass(frozen=True)
+class Hit:
+    chunk: Chunk
+    score: float
+
+
+class LexicalIndex:
+    """Simple TF-IDF-ish inverted index. No ML deps; rebuild from canon anytime."""
+
+    def __init__(self, chunks: list[Chunk]):
+        self.chunks = chunks
+        self._df: Counter[str] = Counter()
+        self._tf: list[Counter[str]] = []
+        self._doc_len: list[int] = []
+        for chunk in chunks:
+            tf = Counter(tokenize(chunk.text))
+            self._tf.append(tf)
+            self._doc_len.append(sum(tf.values()) or 1)
+            for term in tf:
+                self._df[term] += 1
+        self.n_docs = max(len(chunks), 1)
+
+    def search(self, query: str, top_k: int = 6) -> list[Hit]:
+        q_terms = tokenize(query)
+        if not q_terms or not self.chunks:
+            return []
+        q_tf = Counter(q_terms)
+        scores = [0.0] * len(self.chunks)
+        for term, q_weight in q_tf.items():
+            df = self._df.get(term, 0)
+            if df == 0:
+                continue
+            idf = math.log((self.n_docs + 1) / (df + 1)) + 1.0
+            for i, tf in enumerate(self._tf):
+                if term not in tf:
+                    continue
+                # BM25-ish saturation without extra params
+                freq = tf[term]
+                denom = freq + 1.2 * (0.25 + 0.75 * self._doc_len[i] / 200)
+                scores[i] += q_weight * idf * (freq * 2.2) / denom
+        ranked = sorted(
+            (Hit(chunk=self.chunks[i], score=scores[i]) for i in range(len(scores)) if scores[i] > 0),
+            key=lambda h: h.score,
+            reverse=True,
+        )
+        return ranked[:top_k]
+
+
+def build_index(cfg: SiblingConfig) -> tuple[LexicalIndex, list[CanonDocument], list[Chunk]]:
+    docs = discover_canon(cfg.canon_dir)
+    chunks = chunk_corpus(
+        docs,
+        chunk_size=cfg.retrieval.chunk_size,
+        overlap=cfg.retrieval.chunk_overlap,
+    )
+    index = LexicalIndex(chunks)
+    return index, docs, chunks
+
+
+def save_index(cfg: SiblingConfig, docs: list[CanonDocument], chunks: list[Chunk]) -> None:
+    cfg.derived_dir.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "version": 1,
+        "backend": "lexical",
+        "built_at": datetime.now(timezone.utc).isoformat(),
+        "chunks": chunks_to_jsonable(chunks),
+    }
+    cfg.index_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    meta = {
+        "backend": "lexical",
+        "built_at": payload["built_at"],
+        "chunk_count": len(chunks),
+        "fingerprint": canon_fingerprint(docs),
+        "retrieval": {
+            "chunk_size": cfg.retrieval.chunk_size,
+            "chunk_overlap": cfg.retrieval.chunk_overlap,
+            "top_k": cfg.retrieval.top_k,
+        },
+    }
+    cfg.meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+
+def load_index(cfg: SiblingConfig) -> LexicalIndex:
+    if not cfg.index_path.is_file():
+        raise FileNotFoundError(
+            f"No index at {cfg.index_path}. Run `sibling index` first."
+        )
+    raw = json.loads(cfg.index_path.read_text(encoding="utf-8"))
+    chunks = [
+        Chunk(
+            id=c["id"],
+            path=c["path"],
+            kind=c["kind"],
+            text=c["text"],
+            start=int(c["start"]),
+            end=int(c["end"]),
+        )
+        for c in raw.get("chunks", [])
+    ]
+    return LexicalIndex(chunks)
+
+
+def index_is_stale(cfg: SiblingConfig, docs: list[CanonDocument] | None = None) -> bool:
+    if not cfg.meta_path.is_file() or not cfg.index_path.is_file():
+        return True
+    docs = docs if docs is not None else discover_canon(cfg.canon_dir)
+    meta = json.loads(cfg.meta_path.read_text(encoding="utf-8"))
+    return meta.get("fingerprint") != canon_fingerprint(docs)
