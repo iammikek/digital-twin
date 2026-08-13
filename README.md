@@ -45,10 +45,11 @@ Then re-run `sibling ask "…"`.
 ## Build your own twin
 
 1. Fill [`templates/intake.md`](templates/intake.md)
-2. Either edit the sample under `canon/` or run `sibling init blank --force` and start clean
-3. Promote answers into `canon/profile.md`, `principles.md`, `exemplars/`, `playbooks/`
-4. Tune `runtime/system.md` red lines and output shape
-5. `sibling index` and grade with real questions
+2. Optional: stage a LinkedIn export via [`imports/linkedin/README.md`](imports/linkedin/README.md)
+3. Either edit the sample under `canon/` or run `sibling init blank --force` and start clean
+4. Promote answers into `canon/profile.md`, `principles.md`, `exemplars/`, `playbooks/`
+5. Tune `runtime/system.md` red lines and output shape
+6. `sibling index` and grade with real questions
 
 ```bash
 sibling pack   # what to copy to another machine
@@ -61,6 +62,7 @@ canon/                 # twin memory (sample = Alex Rivera)
 runtime/               # sibling.yaml + system.md
 templates/intake.md    # questionnaire for a new twin
 templates/starter/     # blank canon scaffold
+imports/linkedin/      # LinkedIn staging (dumps gitignored; README tracked)
 derived/               # rebuildable index (gitignored)
 src/sibling/           # kit code
 tests/                 # offline pytest suite
