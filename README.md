@@ -1,47 +1,81 @@
 # Digital Sibling
 
-Local-first framework for a **professional digital sibling**: an augmented work surface grounded in your approved canon—not a opaque fine-tune.
+**Automica Labs** construction kit for a **person / profession digital twin** — a local-first “digital sibling” grounded in editable canon, not an opaque fine-tune.
 
-## Layout
+Site page (when published): https://automica.io/digital-sibling.html
 
-```text
-canon/           # source of truth (edit this)
-  profile.md
-  principles.md
-  exemplars/
-  playbooks/
-runtime/         # how the sibling behaves
-  sibling.yaml
-  system.md
-derived/         # rebuildable index (safe to delete)
-src/sibling/     # framework code
-```
+Clone it, ask the sample twin (**Alex Rivera**, fictional staff engineer), then replace the canon with your own.
 
-**Canon is portable identity.** The index is a cache. Rebuild anytime with `sibling index`.
+## What you get
+
+1. **Canon** – profile, principles, exemplars, playbooks (source of truth)
+2. **Index** – rebuildable local lexical retrieval (`derived/`)
+3. **Ask runtime** – retrieve passages; optionally synthesize via Ollama
+4. **Intake** – questionnaire to capture someone else’s (or your) profession surface
+5. **Blank starter** – `sibling init blank --force` when you outgrow the sample
+
+Design rule: **canon is the twin**. Weights are optional later; facts stay in markdown you can diff and pack.
 
 ## Quick start
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
-
+pip install -e '.[dev]'
+pytest
 sibling status
-sibling index
-sibling ask "How do I usually decide whether to ship?"
+sibling ask "Would Alex share a database across team boundaries?"
+sibling ask "How does Alex run a first-pass critique?" --show-hits
 ```
 
-Without an LLM configured, `ask` returns retrieved canon passages (useful for grounding checks). With Ollama running and `runtime/sibling.yaml` pointed at a model, `ask` synthesizes an answer from those passages.
+Core path needs no API key. Generation defaults to `off` (ranked canon passages).
+
+### Optional Ollama synthesis
+
+In `runtime/sibling.yaml`:
+
+```yaml
+generation:
+  provider: ollama
+  model: llama3.2
+```
+
+Then re-run `sibling ask "…"`.
+
+## Build your own twin
+
+1. Fill [`templates/intake.md`](templates/intake.md)
+2. Either edit the sample under `canon/` or run `sibling init blank --force` and start clean
+3. Promote answers into `canon/profile.md`, `principles.md`, `exemplars/`, `playbooks/`
+4. Tune `runtime/system.md` red lines and output shape
+5. `sibling index` and grade with real questions
+
+```bash
+sibling pack   # what to copy to another machine
+```
+
+## Layout
+
+```text
+canon/                 # twin memory (sample = Alex Rivera)
+runtime/               # sibling.yaml + system.md
+templates/intake.md    # questionnaire for a new twin
+templates/starter/     # blank canon scaffold
+derived/               # rebuildable index (gitignored)
+src/sibling/           # kit code
+tests/                 # offline pytest suite
+```
 
 ## Commands
 
 | Command | Purpose |
 |---------|---------|
-| `sibling status` | Show canon counts and index freshness |
-| `sibling index` | Chunk canon and rebuild the local lexical index |
-| `sibling ask "..."` | Retrieve (and optionally generate) a sibling response |
-| `sibling pack` | Print a portability summary of what to copy |
+| `sibling status` | Canon counts and index freshness |
+| `sibling index` | Rebuild lexical index from canon |
+| `sibling ask "…"` | Retrieve (and optionally generate) |
+| `sibling init blank --force` | Replace sample with blank starter |
+| `sibling pack` | Portability checklist |
 
-## Portability
+## Lab thesis
 
-Take with you: `canon/`, `runtime/`, and this repo. Leave behind: `derived/`. On a new machine, install and run `sibling index`.
+A usable profession twin is less “train a model on everything” and more **curate judgment artifacts**, retrieve them, and refuse when evidence is missing. This kit makes that loop obvious and portable.

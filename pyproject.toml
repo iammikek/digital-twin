@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "digital-sibling"
 version = "0.1.0"
-description = "Local-first professional digital sibling: canon, index, and ask runtime"
+description = "Automica Labs construction kit for a local-first person/profession digital twin"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Mike" }]
+authors = [{ name = "Mike Karthauser", email = "hello@automica.io" }]
 dependencies = [
   "pyyaml>=6.0",
 ]
@@ -20,8 +20,15 @@ dev = ["pytest>=8.0"]
 [project.scripts]
 sibling = "sibling.cli:main"
 
+[project.urls]
+Homepage = "https://automica.io/digital-sibling.html"
+Repository = "https://github.com/iammikek/digital-twin"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 sibling = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

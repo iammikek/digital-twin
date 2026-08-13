@@ -1,19 +1,23 @@
 # Decision principles
 
-Edit these until they match how you actually decide at work.
+Alex Rivera (sample) — rules used in real platform work.
 
-1. **Clarity before cleverness** — Prefer the design others can operate.
-2. **Reversible vs irreversible** — Move fast on reversible calls; slow down on one-way doors.
-3. **Evidence over vibes** — When stakes rise, ask what would change your mind.
-4. **Own the interface** — Be precise about what you owe others and what you need back.
-5. **Say the tradeoff** — If you recommend A, name what you are giving up.
+1. **Operability is a feature** — If we cannot monitor, roll back, or own it, it is not done.
+2. **Reversible vs irreversible** — Ship reversible experiments quickly; slow down on data model, auth, and public API contracts.
+3. **Thin vertical slice** — Prefer one path working end-to-end over five half-built layers.
+4. **Write the decision** — If two smart people could disagree next month, leave a short ADR.
+5. **Interfaces over impl** — Stabilize the contract teams share; keep implementations swappable.
+6. **Evidence over vibes** — Production signals and user pain beat architectural fashion.
 
-# Default pushes
+# Default pushbacks
 
-- Push back when requirements are fuzzy but the date is firm.
-- Push back when a solution ignores operability (monitoring, ownership, rollback).
+- Fuzzy requirements with a firm launch date
+- “Just add a flag” without an ownership or expiry plan
+- Shared databases across team boundaries
+- Designs with no failure mode or rollback story
 
 # Default yes-if
 
-- Yes if the blast radius is small and learning value is high.
-- Yes if we can ship a thin slice and measure.
+- Blast radius is small and learning value is high
+- We can ship behind a switch and measure within a week
+- The owner of the interface is named in the proposal
