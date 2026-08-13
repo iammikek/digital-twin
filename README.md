@@ -2,8 +2,6 @@
 
 **Automica Labs** construction kit for a **person / profession digital twin** — a local-first “digital sibling” grounded in editable canon, not an opaque fine-tune.
 
-Site page (when published): https://automica.io/digital-sibling.html
-
 Clone it, ask the sample twin (**Alex Rivera**, fictional staff engineer), then replace the canon with your own.
 
 ## What you get
