@@ -7,12 +7,15 @@ Clone it, ask the sample twin (**Alex Rivera**, fictional staff engineer), then 
 ## What you get
 
 1. **Canon** – profile, principles, exemplars, playbooks (source of truth)
-2. **Index** – rebuildable local lexical retrieval (`derived/`)
-3. **Ask runtime** – retrieve passages; optionally synthesize via Ollama
-4. **Intake** – questionnaire to capture someone else’s (or your) profession surface
-5. **Blank starter** – `sibling init blank --force` when you outgrow the sample
+2. **Versioned language packs** – e.g. `canon/languages/php/5` and `php/7` (markdown + `pack.yaml`)
+3. **Index** – rebuildable local lexical retrieval (`derived/`)
+4. **Ask runtime** – retrieve passages; optionally synthesize via Ollama
+5. **Intake** – profession questionnaire + language-pack intake
+6. **Blank starter** – `sibling init blank --force` when you outgrow the sample
 
 Design rule: **canon is the twin**. Weights are optional later; facts stay in markdown you can diff and pack.
+
+Storage format: **markdown files** (plus YAML pack metadata and a rebuildable JSON index). No database and no fine-tuned weights in the core path.
 
 ## Quick start
 
@@ -22,11 +25,13 @@ source .venv/bin/activate
 pip install -e '.[dev]'
 pytest
 sibling status
+sibling packs
 sibling ask "Would Alex share a database across team boundaries?"
-sibling ask "How does Alex run a first-pass critique?" --show-hits
+sibling ask --pack php/7 "Should we use class-name constructors?"
+sibling ask --pack php/5 --pack php/7 "How did constructors change?" --show-hits
 ```
 
-Core path needs no API key. Generation defaults to `off` (ranked canon passages).
+Core path needs no API key. Generation defaults to `off` (ranked canon passages). Without `--pack`, ask searches profession root only so language manuals stay scoped.
 
 ### Optional Ollama synthesis
 
@@ -57,22 +62,31 @@ sibling pack   # what to copy to another machine
 
 ```text
 canon/                 # twin memory (sample = Alex Rivera)
+canon/languages/       # versioned packs (sample php/5, php/7)
 runtime/               # sibling.yaml + system.md
 templates/intake.md    # questionnaire for a new twin
+templates/language-pack-intake.md
 templates/starter/     # blank canon scaffold
 imports/linkedin/      # LinkedIn staging (dumps gitignored; README tracked)
+docs/language-packs.md # pack format and CLI
 derived/               # rebuildable index (gitignored)
 src/sibling/           # kit code
 tests/                 # offline pytest suite
 ```
 
+## Language packs
+
+See [`docs/language-packs.md`](docs/language-packs.md). Sample packs ship for **php/5** and **php/7** so version scoping is demoable immediately.
+
 ## Commands
 
 | Command | Purpose |
 |---------|---------|
-| `sibling status` | Canon counts and index freshness |
+| `sibling status` | Canon counts, packs, and index freshness |
+| `sibling packs` | List versioned language packs |
 | `sibling index` | Rebuild lexical index from canon |
-| `sibling ask "…"` | Retrieve (and optionally generate) |
+| `sibling ask "…"` | Retrieve root profession canon |
+| `sibling ask --pack php/7 "…"` | Retrieve a language pack (repeatable) |
 | `sibling init blank --force` | Replace sample with blank starter |
 | `sibling pack` | Portability checklist |
 

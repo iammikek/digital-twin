@@ -6,11 +6,11 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from pathlib import Path
 
 from sibling.canon import CanonDocument, canon_fingerprint, discover_canon
 from sibling.chunk import Chunk, chunk_corpus, chunks_to_jsonable
 from sibling.config import SiblingConfig
+from sibling.packs import discover_packs
 
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9'_-]*", re.IGNORECASE)
 
@@ -41,10 +41,36 @@ class LexicalIndex:
                 self._df[term] += 1
         self.n_docs = max(len(chunks), 1)
 
-    def search(self, query: str, top_k: int = 6) -> list[Hit]:
+    def search(
+        self,
+        query: str,
+        top_k: int = 6,
+        *,
+        pack_ids: list[str] | None = None,
+        include_root: bool = False,
+    ) -> list[Hit]:
+        """
+        Search chunks.
+
+        pack_ids None + include_root False (default ask without --pack):
+          only root profession canon (pack_id is None).
+        pack_ids set: those packs; include_root adds pack_id None.
+        """
         q_terms = tokenize(query)
         if not q_terms or not self.chunks:
             return []
+
+        allowed: set[str | None] | None
+        if pack_ids is None and not include_root:
+            # Safe default: profession root only (no language manuals mixed in).
+            allowed = {None}
+        elif pack_ids is None and include_root:
+            allowed = None  # everything
+        else:
+            allowed = set(pack_ids)
+            if include_root:
+                allowed.add(None)
+
         q_tf = Counter(q_terms)
         scores = [0.0] * len(self.chunks)
         for term, q_weight in q_tf.items():
@@ -53,14 +79,19 @@ class LexicalIndex:
                 continue
             idf = math.log((self.n_docs + 1) / (df + 1)) + 1.0
             for i, tf in enumerate(self._tf):
+                if allowed is not None and self.chunks[i].pack_id not in allowed:
+                    continue
                 if term not in tf:
                     continue
-                # BM25-ish saturation without extra params
                 freq = tf[term]
                 denom = freq + 1.2 * (0.25 + 0.75 * self._doc_len[i] / 200)
                 scores[i] += q_weight * idf * (freq * 2.2) / denom
         ranked = sorted(
-            (Hit(chunk=self.chunks[i], score=scores[i]) for i in range(len(scores)) if scores[i] > 0),
+            (
+                Hit(chunk=self.chunks[i], score=scores[i])
+                for i in range(len(scores))
+                if scores[i] > 0
+            ),
             key=lambda h: h.score,
             reverse=True,
         )
@@ -80,11 +111,22 @@ def build_index(cfg: SiblingConfig) -> tuple[LexicalIndex, list[CanonDocument], 
 
 def save_index(cfg: SiblingConfig, docs: list[CanonDocument], chunks: list[Chunk]) -> None:
     cfg.derived_dir.mkdir(parents=True, exist_ok=True)
+    packs = discover_packs(cfg.canon_dir)
     payload = {
-        "version": 1,
+        "version": 2,
         "backend": "lexical",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "chunks": chunks_to_jsonable(chunks),
+        "packs": [
+            {
+                "id": p.id,
+                "language": p.language,
+                "version": p.version,
+                "title": p.title,
+                "default": p.default,
+            }
+            for p in packs
+        ],
     }
     cfg.index_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     meta = {
@@ -92,6 +134,7 @@ def save_index(cfg: SiblingConfig, docs: list[CanonDocument], chunks: list[Chunk
         "built_at": payload["built_at"],
         "chunk_count": len(chunks),
         "fingerprint": canon_fingerprint(docs),
+        "packs": [p.id for p in packs],
         "retrieval": {
             "chunk_size": cfg.retrieval.chunk_size,
             "chunk_overlap": cfg.retrieval.chunk_overlap,
@@ -115,6 +158,7 @@ def load_index(cfg: SiblingConfig) -> LexicalIndex:
             text=c["text"],
             start=int(c["start"]),
             end=int(c["end"]),
+            pack_id=c.get("pack_id"),
         )
         for c in raw.get("chunks", [])
     ]

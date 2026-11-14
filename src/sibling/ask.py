@@ -20,8 +20,10 @@ class AskResult:
 def format_context(hits: list[Hit]) -> str:
     blocks: list[str] = []
     for i, hit in enumerate(hits, start=1):
+        pack = hit.chunk.pack_id or "root"
         blocks.append(
-            f"[{i}] ({hit.chunk.kind}) {hit.chunk.path}  score={hit.score:.3f}\n{hit.chunk.text}"
+            f"[{i}] ({hit.chunk.kind}) {hit.chunk.path}  pack={pack}  "
+            f"score={hit.score:.3f}\n{hit.chunk.text}"
         )
     return "\n\n---\n\n".join(blocks)
 
@@ -30,7 +32,8 @@ def retrieve_only_answer(question: str, hits: list[Hit]) -> str:
     if not hits:
         return (
             "No matching canon passages found.\n\n"
-            "Add or edit files under canon/, then run `sibling index`."
+            "Add or edit files under canon/, then run `sibling index`.\n"
+            "For language manuals, try e.g. sibling ask --pack php/7 \"…\"."
         )
     lines = [
         "Generation is off — showing retrieved canon for grounding.",
@@ -44,10 +47,16 @@ def retrieve_only_answer(question: str, hits: list[Hit]) -> str:
         preview = hit.chunk.text.strip().replace("\n", " ")
         if len(preview) > 280:
             preview = preview[:277] + "..."
-        lines.append(f"{i}. [{hit.chunk.kind}] {hit.chunk.path} (score {hit.score:.3f})")
+        pack = hit.chunk.pack_id or "root"
+        lines.append(
+            f"{i}. [{hit.chunk.kind}] {hit.chunk.path} "
+            f"(pack {pack}, score {hit.score:.3f})"
+        )
         lines.append(f"   {preview}")
         lines.append("")
-    lines.append("Enable Ollama in runtime/sibling.yaml (generation.provider: ollama) to synthesize.")
+    lines.append(
+        "Enable Ollama in runtime/sibling.yaml (generation.provider: ollama) to synthesize."
+    )
     return "\n".join(lines)
 
 
@@ -86,9 +95,21 @@ def _ollama_chat(cfg: SiblingConfig, system: str, user: str) -> str:
     return str(content).strip()
 
 
-def ask(cfg: SiblingConfig, question: str, index: LexicalIndex | None = None) -> AskResult:
+def ask(
+    cfg: SiblingConfig,
+    question: str,
+    index: LexicalIndex | None = None,
+    *,
+    pack_ids: list[str] | None = None,
+    include_root: bool = False,
+) -> AskResult:
     index = index or load_index(cfg)
-    hits = index.search(question, top_k=cfg.retrieval.top_k)
+    hits = index.search(
+        question,
+        top_k=cfg.retrieval.top_k,
+        pack_ids=pack_ids,
+        include_root=include_root,
+    )
     provider = cfg.generation.provider.strip().lower()
 
     if provider in {"", "off", "none", "retrieve"}:

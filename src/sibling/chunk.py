@@ -13,6 +13,7 @@ class Chunk:
     text: str
     start: int
     end: int
+    pack_id: str | None = None
 
 
 def chunk_document(
@@ -48,6 +49,7 @@ def chunk_document(
                     text=piece,
                     start=start,
                     end=end,
+                    pack_id=doc.pack_id,
                 )
             )
             idx += 1

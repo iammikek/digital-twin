@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from sibling.packs import pack_id_from_relative_path
+
 
 CANON_GLOBS = ("**/*.md", "**/*.txt", "**/*.markdown")
 
@@ -14,12 +16,21 @@ class CanonDocument:
     kind: str
     text: str
     mtime_ns: int
+    pack_id: str | None = None
 
 
 def _kind_for(rel: str) -> str:
     parts = Path(rel).parts
     if not parts:
         return "other"
+    # languages/<lang>/<ver>/<role>/...
+    if len(parts) >= 3 and parts[0] == "languages":
+        rest = parts[3:]
+        if not rest:
+            return "languages"
+        if len(rest) == 1:
+            return Path(rest[0]).stem
+        return rest[0]
     if len(parts) == 1:
         return Path(parts[0]).stem
     return parts[0]
@@ -51,6 +62,7 @@ def discover_canon(canon_dir: Path) -> list[CanonDocument]:
                     kind=_kind_for(rel),
                     text=text,
                     mtime_ns=stat.st_mtime_ns,
+                    pack_id=pack_id_from_relative_path(rel),
                 )
             )
     return docs
@@ -59,7 +71,12 @@ def discover_canon(canon_dir: Path) -> list[CanonDocument]:
 def canon_fingerprint(docs: list[CanonDocument]) -> dict:
     return {
         "documents": [
-            {"path": d.relative_path, "mtime_ns": d.mtime_ns, "chars": len(d.text)}
+            {
+                "path": d.relative_path,
+                "mtime_ns": d.mtime_ns,
+                "chars": len(d.text),
+                "pack_id": d.pack_id,
+            }
             for d in docs
         ],
         "count": len(docs),

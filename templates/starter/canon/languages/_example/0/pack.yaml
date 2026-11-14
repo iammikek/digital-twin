@@ -1,0 +1,6 @@
+id: _example/0
+language: _example
+version: "0"
+title: Example language pack (replace me)
+default: false
+sources: []

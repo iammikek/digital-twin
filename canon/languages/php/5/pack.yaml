@@ -1,0 +1,7 @@
+id: php/5
+language: php
+version: "5"
+title: PHP 5 best practice (sample)
+default: false
+sources:
+  - kit sample — not a substitute for official manuals
