@@ -1,0 +1,8 @@
+id: react/19
+language: react
+version: "19"
+title: React 19 best practice (sample)
+default: true
+sources:
+  - author notes
+  - React Learn (react.dev), reactjs/react.dev, CC BY 4.0 — copied to manuals/react-learn/ (see header in each file)

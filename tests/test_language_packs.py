@@ -138,3 +138,15 @@ def test_ollama_strips_think_blocks(monkeypatch):
     cfg = load_config()
     out = ask_mod._ollama_chat(cfg, "sys", "user")
     assert out == "Use `unknown` for input."
+
+
+def test_authored_pack_files_outrank_manuals():
+    cfg = load_config()
+    index, _, _ = build_index(cfg)
+    hits = index.search("Should I store a derived value in state?", top_k=6, pack_ids=["react/19"])
+    assert hits
+    top_kinds = [h.chunk.kind for h in hits[:3]]
+    assert "manuals" not in top_kinds
+    assert any(h.chunk.path.endswith("principles.md") for h in hits[:3]) or any(
+        "playbooks" in h.chunk.path for h in hits[:3]
+    )

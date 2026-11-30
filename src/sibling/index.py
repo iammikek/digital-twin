@@ -14,6 +14,12 @@ from sibling.packs import discover_packs
 
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9'_-]*", re.IGNORECASE)
 
+# Multiplier applied to a chunk's score by its canon kind. Authored pack files
+# (profile, principles, playbooks, exemplars) stay at 1.0. Large reference
+# manuals (copied docs) are down-weighted so they do not crowd out the
+# pack's own guidance.
+KIND_WEIGHT: dict[str, float] = {"manuals": 0.5}
+
 
 def tokenize(text: str) -> list[str]:
     return [t.lower() for t in TOKEN_RE.findall(text)]
@@ -86,6 +92,9 @@ class LexicalIndex:
                 freq = tf[term]
                 denom = freq + 1.2 * (0.25 + 0.75 * self._doc_len[i] / 200)
                 scores[i] += q_weight * idf * (freq * 2.2) / denom
+        for i, score in enumerate(scores):
+            if score > 0:
+                scores[i] = score * KIND_WEIGHT.get(self.chunks[i].kind, 1.0)
         ranked = sorted(
             (
                 Hit(chunk=self.chunks[i], score=scores[i])
