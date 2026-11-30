@@ -154,3 +154,19 @@ def test_authored_pack_files_outrank_manuals():
     assert any(h.chunk.path.endswith("principles.md") for h in hits[:3]) or any(
         "playbooks" in h.chunk.path for h in hits[:3]
     )
+
+
+def test_title_match_outranks_mentions_in_manual():
+    cfg = load_config()
+    index, _, _ = build_index(cfg)
+    hits = index.search("What does strlen return?", top_k=3, pack_ids=["php/8.6"])
+    assert hits
+    assert hits[0].chunk.path.endswith("reference/strings/functions/strlen.md")
+
+
+def test_stopwords_do_not_drive_ranking():
+    from sibling.index import STOPWORDS, tokenize
+
+    assert "what" in STOPWORDS and "does" in STOPWORDS
+    assert "strlen" not in STOPWORDS
+    assert tokenize("What does strlen return?")  # tokenizer unchanged

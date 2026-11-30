@@ -21,6 +21,34 @@ TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9'_-]*", re.IGNORECASE)
 KIND_WEIGHT: dict[str, float] = {"manuals": 0.5}
 
 
+# Common question words that match almost everything and add noise to ranking.
+# Dropped from queries unless the query has nothing else left.
+STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a", "an", "and", "are", "be", "can", "do", "does", "for", "how", "i",
+        "in", "is", "it", "of", "on", "or", "should", "that", "the", "this",
+        "to", "we", "what", "when", "which", "why", "with", "my", "use", "using",
+        "you", "your",
+    }
+)
+
+# A query term that appears in a document's title counts this much extra.
+# A page titled "strlen" should beat pages that merely mention strlen.
+TITLE_BOOST = 2.0
+
+_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+
+
+def document_title(text: str) -> str:
+    """First meaningful line of a document, with comments and '#' markers removed."""
+    body = _COMMENT_RE.sub("", text)
+    for line in body.splitlines():
+        line = line.strip().lstrip("#").strip()
+        if line:
+            return line[:200]
+    return ""
+
+
 def tokenize(text: str) -> list[str]:
     return [t.lower() for t in TOKEN_RE.findall(text)]
 
@@ -39,6 +67,12 @@ class LexicalIndex:
         self._df: Counter[str] = Counter()
         self._tf: list[Counter[str]] = []
         self._doc_len: list[int] = []
+        # Title tokens per document path, taken from the document's first chunk.
+        titles: dict[str, set[str]] = {}
+        for chunk in chunks:
+            if chunk.start == 0 and chunk.path not in titles:
+                titles[chunk.path] = set(tokenize(document_title(chunk.text)))
+        self._title_tokens: list[set[str]] = [titles.get(c.path, set()) for c in chunks]
         for chunk in chunks:
             tf = Counter(tokenize(chunk.text))
             self._tf.append(tf)
@@ -62,7 +96,8 @@ class LexicalIndex:
           only root profession canon (pack_id is None).
         pack_ids set: those packs; include_root adds pack_id None.
         """
-        q_terms = tokenize(query)
+        all_terms = tokenize(query)
+        q_terms = [t for t in all_terms if t not in STOPWORDS] or all_terms
         if not q_terms or not self.chunks:
             return []
 
@@ -92,8 +127,12 @@ class LexicalIndex:
                 freq = tf[term]
                 denom = freq + 1.2 * (0.25 + 0.75 * self._doc_len[i] / 200)
                 scores[i] += q_weight * idf * (freq * 2.2) / denom
+        unique_terms = set(q_terms)
         for i, score in enumerate(scores):
             if score > 0:
+                title_hits = len(unique_terms & self._title_tokens[i])
+                if title_hits:
+                    score *= 1.0 + TITLE_BOOST * title_hits / len(unique_terms)
                 scores[i] = score * KIND_WEIGHT.get(self.chunks[i].kind, 1.0)
         ranked = sorted(
             (
