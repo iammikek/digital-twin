@@ -69,7 +69,7 @@ def _cmd_packs(_: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_index(_: argparse.Namespace) -> int:
+def _cmd_index(ns: argparse.Namespace) -> int:
     cfg = load_config()
     index, docs, chunks = build_index(cfg)
     save_index(cfg, docs, chunks)
@@ -78,6 +78,16 @@ def _cmd_index(_: argparse.Namespace) -> int:
     print(f"Packs: {len(packs)}" + (f" ({', '.join(p.id for p in packs)})" if packs else ""))
     print(f"Wrote {cfg.index_path.relative_to(cfg.root)}")
     print(f"Wrote {cfg.meta_path.relative_to(cfg.root)}")
+    if getattr(ns, "embed", False):
+        from sibling.embed import build_embeddings
+
+        print(f"Embedding {len(chunks)} chunks with {cfg.embedding.model} via {cfg.embedding.endpoint} …")
+        try:
+            count = build_embeddings(cfg, chunks)
+        except RuntimeError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"Wrote {cfg.embeddings_path.relative_to(cfg.root)} ({count} vectors)")
     _ = index
     return 0
 
@@ -205,6 +215,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_packs.set_defaults(func=_cmd_packs)
 
     p_index = sub.add_parser("index", help="Rebuild derived index from canon")
+    p_index.add_argument(
+        "--embed",
+        action="store_true",
+        help="Also embed chunks via Ollama for hybrid search (needs numpy and an embedding model)",
+    )
     p_index.set_defaults(func=_cmd_index)
 
     p_ask = sub.add_parser("ask", help="Ask the sibling (retrieve + optional LLM)")

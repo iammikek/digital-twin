@@ -9,6 +9,11 @@ retrieval:
   chunk_size: 800
   chunk_overlap: 120
 
+# Optional hybrid search. Used when `sibling index --embed` has built derived/embeddings.npz.
+embedding:
+  model: nomic-embed-text
+  endpoint: http://127.0.0.1:11435
+
 generation:
   # "off" | ollama
   # Set to "ollama" once the Docker container is up (see docker-compose.yml).

@@ -170,3 +170,29 @@ def test_stopwords_do_not_drive_ranking():
     assert "what" in STOPWORDS and "does" in STOPWORDS
     assert "strlen" not in STOPWORDS
     assert tokenize("What does strlen return?")  # tokenizer unchanged
+
+
+def test_hybrid_index_fuses_semantic_and_respects_packs(monkeypatch):
+    np = __import__("pytest").importorskip("numpy")
+    from sibling import embed as em
+    from sibling.chunk import Chunk
+    from sibling.index import LexicalIndex
+
+    chunks = [
+        Chunk(id="a::0", path="a.md", kind="manuals", text="strlen returns the length of a string", start=0, end=10, pack_id="p"),
+        Chunk(id="b::0", path="b.md", kind="manuals", text="pipe chains callables left to right", start=0, end=10, pack_id="p"),
+        Chunk(id="c::0", path="c.md", kind="manuals", text="unrelated cooking recipe bread", start=0, end=10, pack_id="q"),
+    ]
+    lexical = LexicalIndex(chunks)
+    vectors = np.array([[1, 0], [0, 1], [0.7, 0.7]], dtype=np.float32)
+    ids = [c.id for c in chunks]
+    cfg = load_config()
+    # Query vector points at b.md; no keyword overlap with any chunk.
+    monkeypatch.setattr(em, "embed_texts", lambda cfg, texts: [[0.0, 1.0]] * len(texts))
+    index = em.HybridIndex(cfg, lexical, vectors, ids)
+
+    hits = index.search("streamlined sequence wording", top_k=3, pack_ids=["p"])
+    assert hits and hits[0].chunk.id == "b::0"
+    assert all(h.chunk.pack_id == "p" for h in hits)
+    # c.md is closest to the query vector but lives in another pack, so it must not appear.
+    assert not any(h.chunk.id == "c::0" for h in index.search("bread", top_k=3, pack_ids=["p"]))

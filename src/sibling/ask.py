@@ -106,7 +106,10 @@ def ask(
     pack_ids: list[str] | None = None,
     include_root: bool = False,
 ) -> AskResult:
-    index = index or load_index(cfg)
+    if index is None:
+        from sibling.embed import load_search_index
+
+        index = load_search_index(cfg)
     hits = index.search(
         question,
         top_k=cfg.retrieval.top_k,

@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+semantic = ["numpy>=1.26"]
 
 [project.scripts]
 sibling = "sibling.cli:main"

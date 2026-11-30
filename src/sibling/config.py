@@ -25,6 +25,13 @@ class GenerationConfig:
 
 
 @dataclass(frozen=True)
+class EmbeddingConfig:
+    # Used by `sibling index --embed` and hybrid search when embeddings exist.
+    model: str = "nomic-embed-text"
+    endpoint: str = "http://127.0.0.1:11435"
+
+
+@dataclass(frozen=True)
 class SiblingConfig:
     root: Path
     canon_dir: Path
@@ -33,6 +40,11 @@ class SiblingConfig:
     retrieval: RetrievalConfig
     generation: GenerationConfig
     system_prompt_path: Path
+    embedding: EmbeddingConfig = EmbeddingConfig()
+
+    @property
+    def embeddings_path(self) -> Path:
+        return self.derived_dir / "embeddings.npz"
 
     @property
     def index_path(self) -> Path:
@@ -85,6 +97,12 @@ def load_config(root: Path | None = None) -> SiblingConfig:
             max_tokens=int(generation_raw.get("max_tokens", 800)),
         ),
         system_prompt_path=runtime_dir / "system.md",
+        embedding=EmbeddingConfig(
+            model=str((raw.get("embedding") or {}).get("model", "nomic-embed-text")),
+            endpoint=str(
+                (raw.get("embedding") or {}).get("endpoint", "http://127.0.0.1:11435")
+            ),
+        ),
     )
 
 

@@ -53,6 +53,23 @@ def tokenize(text: str) -> list[str]:
     return [t.lower() for t in TOKEN_RE.findall(text)]
 
 
+def allowed_packs(pack_ids: list[str] | None, include_root: bool) -> set[str | None] | None:
+    """Which pack_id values a search may return. None means no restriction.
+
+    pack_ids None + include_root False (default): profession root only.
+    pack_ids None + include_root True: everything.
+    pack_ids set: those packs; include_root adds the profession root.
+    """
+    if pack_ids is None and not include_root:
+        return {None}
+    if pack_ids is None:
+        return None
+    allowed: set[str | None] = set(pack_ids)
+    if include_root:
+        allowed.add(None)
+    return allowed
+
+
 @dataclass(frozen=True)
 class Hit:
     chunk: Chunk
@@ -101,16 +118,7 @@ class LexicalIndex:
         if not q_terms or not self.chunks:
             return []
 
-        allowed: set[str | None] | None
-        if pack_ids is None and not include_root:
-            # Safe default: profession root only (no language manuals mixed in).
-            allowed = {None}
-        elif pack_ids is None and include_root:
-            allowed = None  # everything
-        else:
-            allowed = set(pack_ids)
-            if include_root:
-                allowed.add(None)
+        allowed = allowed_packs(pack_ids, include_root)
 
         q_tf = Counter(q_terms)
         scores = [0.0] * len(self.chunks)
