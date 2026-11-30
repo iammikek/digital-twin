@@ -1,0 +1,56 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/datetime/datetime/setmicrosecond.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+DateTime::setMicrosecond
+
+Sets microsecond part of the time
+
+# Description
+
+    static DateTime::setMicrosecond(int $microsecond)
+
+Sets microsecond part of the time.
+
+Like DateTimeImmutable::setMicrosecond but works with `DateTime`.
+
+# Parameters
+
+`microsecond`  
+The microsecond value to set (`0` to `999999`).
+
+# Return Values
+
+# Errors/Exceptions
+
+If the `microsecond` is outside the range \[`0`, `999999`\], a DateRangeError is thrown.
+
+# Examples
+
+<div id="datetime.setmicrosecond.example.basic" class="example">
+
+<div class="title">
+
+DateTime::setMicrosecond example
+
+</div>
+
+```
+<?php
+$date = DateTime::createFromTimestamp(123.456789);
+echo $date->format('Y-m-d H:i:s.u') . PHP_EOL;
+$date->setMicrosecond(987654);
+echo $date->format('Y-m-d H:i:s.u') . PHP_EOL;
+?>
+
+   
+```
+
+    1970-01-01 00:02:03.456789
+    1970-01-01 00:02:03.987654
+
+       
+
+</div>
+
+# See Also
+
+DateTimeInterface::getMicrosecond

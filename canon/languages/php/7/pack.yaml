@@ -2,6 +2,6 @@ id: php/7
 language: php
 version: "7"
 title: PHP 7 best practice (sample)
-default: true
+default: false
 sources:
   - kit sample — not a substitute for official manuals

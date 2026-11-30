@@ -21,9 +21,13 @@ def test_discover_sample_php_packs():
     assert "php/5" in ids
     assert "php/7" in ids
     php7 = next(p for p in packs if p.id == "php/7")
-    assert php7.default is True
+    assert php7.default is False
     assert php7.language == "php"
     assert php7.version == "7"
+    php86 = next(p for p in packs if p.id == "php/8.6")
+    assert php86.default is True
+    assert php86.language == "php"
+    assert php86.version == "8.6"
 
 
 def test_canon_docs_carry_pack_id():

@@ -1,0 +1,17 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/ds/ds/stack/capacity.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+Ds\Stack::capacity
+
+Returns the current capacity
+
+# Description
+
+    int Ds\Stack::capacity()
+
+Returns the current capacity.
+
+# Parameters
+
+# Return Values
+
+The current capacity.

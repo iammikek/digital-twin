@@ -1,0 +1,74 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/image/functions/imagecolorallocate.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+imagecolorallocate
+
+Allocate a color for an image
+
+# Description
+
+    int imagecolorallocate(GdImage $image, int $red, int $green, int $blue)
+
+Returns a color identifier representing the color composed of the given RGB components.
+
+`imagecolorallocate` must be called to create each color that is to be used in the image represented by `image`.
+
+> [!NOTE]
+> The first call to `imagecolorallocate` fills the background color in palette-based images - images created using `imagecreate`.
+
+# Parameters
+
+`red`  
+
+`green`  
+
+`blue`  
+
+These parameters are integers between 0 and 255 or hexadecimals between 0x00 and 0xFF.
+
+# Return Values
+
+A color identifier or `false` if the allocation failed.
+
+# Changelog
+
+| Version | Description |
+|---------|-------------|
+
+# Examples
+
+<div class="example">
+
+<div class="title">
+
+`imagecolorallocate` example
+
+</div>
+
+```
+<?php
+
+$im = imagecreate(100, 100);
+
+// sets background to red
+$background = imagecolorallocate($im, 255, 0, 0);
+
+// sets some colors
+$white = imagecolorallocate($im, 255, 255, 255);
+$black = imagecolorallocate($im, 0, 0, 0);
+
+// hexadecimal way
+$white = imagecolorallocate($im, 0xFF, 0xFF, 0xFF);
+$black = imagecolorallocate($im, 0x00, 0x00, 0x00);
+
+?>
+
+    
+```
+
+</div>
+
+# See Also
+
+imagecolorallocatealpha
+
+imagecolordeallocate

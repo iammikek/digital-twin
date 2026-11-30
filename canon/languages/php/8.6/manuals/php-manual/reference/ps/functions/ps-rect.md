@@ -1,0 +1,34 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/ps/functions/ps-rect.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+ps_rect
+
+Draws a rectangle
+
+# Description
+
+    bool ps_rect(resource $psdoc, float $x, float $y, float $width, float $height)
+
+Draws a rectangle with its lower left corner at (`x`, `y`). The rectangle starts and ends in its lower left corner. If this function is called outside a path it will start a new path. If it is called within a path it will add the rectangle as a subpath. If the last drawing operation does not end in the lower left corner then there will be a gap in the path.
+
+# Parameters
+
+`psdoc`  
+Resource identifier of the postscript file as returned by `ps_new`.
+
+`x`  
+x-coordinate of the lower left corner of the rectangle.
+
+`y`  
+y-coordinate of the lower left corner of the rectangle.
+
+`width`  
+The width of the image.
+
+`height`  
+The height of the image.
+
+# Return Values
+
+# See Also
+
+`ps_arc`, `ps_circle`, `ps_lineto`

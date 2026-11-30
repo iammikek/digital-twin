@@ -1,0 +1,67 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/uopz/functions/uopz-add-function.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+uopz_add_function
+
+Adds non-existent function or method
+
+# Description
+
+    bool uopz_add_function(string $function, Closure $handler, [int $flags = ZEND_ACC_PUBLIC])
+
+    bool uopz_add_function(string $class, string $function, Closure $handler, [int $flags = ZEND_ACC_PUBLIC], [int $all = true])
+
+Adds a non-existent function or method.
+
+# Parameters
+
+`class`  
+The name of the class.
+
+`function`  
+The name of the function or method.
+
+`handler`  
+The `Closure` that defines the new function or method.
+
+`flags`  
+Flags to set for the new function or method.
+
+`all`  
+Whether all classes that descend from `class` will also be affected.
+
+# Return Values
+
+# Errors/Exceptions
+
+`uopz_add_function` throws a `RuntimeException` if the function or method to add already exists.
+
+# Examples
+
+<div id="uopz-add-function.example.basic" class="example">
+
+<div class="title">
+
+Basic `uopz_add_function` Usage
+
+</div>
+
+```
+<?php
+uopz_add_function('foo', function () {echo 'bar';});
+foo();
+?>
+
+   
+```
+
+    bar
+
+       
+
+</div>
+
+# See Also
+
+uopz_del_function
+
+uopz_set_return

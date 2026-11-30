@@ -1,0 +1,8 @@
+id: php/8.4
+language: php
+version: "8.4"
+title: PHP 8.4 best practice (sample)
+default: false
+sources:
+  - author notes (sample)
+  - PHP 8.4 release announcement, php.net/releases/8.4/en.php (released November 21, 2024)

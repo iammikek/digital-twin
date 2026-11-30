@@ -1,0 +1,9 @@
+id: php/8.6
+language: php
+version: "8.6"
+title: PHP 8.6 best practice (sample)
+default: true
+sources:
+  - author notes (sample)
+  - PHP 8.6 release announcement, php.net/releases/8.6/en.php (released November 19, 2026)
+  - PHP Manual, php/doc-en, CC BY 3.0 — copied to manuals/php-manual/ (see header in each file)

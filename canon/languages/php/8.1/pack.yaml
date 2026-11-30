@@ -1,0 +1,8 @@
+id: php/8.1
+language: php
+version: "8.1"
+title: PHP 8.1 best practice (sample)
+default: false
+sources:
+  - author notes (sample)
+  - PHP 8.1 release announcement, php.net/releases/8.1/en.php (released November 25, 2021)

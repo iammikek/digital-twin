@@ -1,0 +1,65 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/info/functions/get-included-files.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+get_included_files
+
+Returns an array with the names of included or required files
+
+# Description
+
+    array get_included_files()
+
+Gets the names of all files that have been included using `include`, `include_once`, `require` or `require_once`.
+
+# Parameters
+
+# Return Values
+
+Returns an array of the names of all files.
+
+The script originally called is considered an "included file," so it will be listed together with the files referenced by `include` and family.
+
+Files that are included or required multiple times only show up once in the returned array.
+
+# Examples
+
+<div class="example">
+
+<div class="title">
+
+`get_included_files` example
+
+</div>
+
+```
+<?php
+// This file is abc.php
+
+include 'test1.php';
+include_once 'test2.php';
+require 'test3.php';
+require_once 'test4.php';
+
+$included_files = get_included_files();
+
+foreach ($included_files as $filename) {
+    echo "$filename\n";
+}
+
+?>
+
+    
+```
+
+    /path/to/abc.php
+    /path/to/test1.php
+    /path/to/test2.php
+    /path/to/test3.php
+    /path/to/test4.php
+
+        
+
+</div>
+
+# See Also
+
+`include`, `include_once`, `require`, `require_once`, `get_required_files`

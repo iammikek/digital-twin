@@ -1,0 +1,162 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/filter/examples.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+# Examples
+
+## Validation
+
+<div class="example">
+
+<div class="title">
+
+Validating email addresses with `filter_var`
+
+</div>
+
+```
+<?php
+$email_a = 'joe@example.com';
+$email_b = 'bogus';
+
+if (filter_var($email_a, FILTER_VALIDATE_EMAIL)) {
+    echo "Email address '$email_a' is considered valid.\n";
+}
+if (filter_var($email_b, FILTER_VALIDATE_EMAIL)) {
+    echo "Email address '$email_b' is considered valid.\n";
+} else {
+    echo "Email address '$email_b' is considered invalid.\n";
+}
+?>
+
+   
+```
+
+    Email address 'joe@example.com' is considered valid.
+    Email address 'bogus' is considered invalid.
+
+       
+
+</div>
+
+<div class="example">
+
+<div class="title">
+
+Validating IP addresses with `filter_var`
+
+</div>
+
+```
+<?php
+$ip_a = '127.0.0.1';
+$ip_b = '42.42';
+
+if (filter_var($ip_a, FILTER_VALIDATE_IP)) {
+    echo "IP address '$ip_a' is considered valid.";
+}
+if (filter_var($ip_b, FILTER_VALIDATE_IP)) {
+    echo "IP address '$ip_b' is considered valid.";
+}
+?>
+
+   
+```
+
+    IP address '127.0.0.1' is considered valid.
+
+       
+
+</div>
+
+<div class="example">
+
+<div class="title">
+
+Passing options to `filter_var`
+
+</div>
+
+```
+<?php
+$int_a = '1';
+$int_b = '-1';
+$int_c = '4';
+$options = array(
+    'options' => array(
+        'min_range' => 0,
+        'max_range' => 3,
+    )
+);
+if (filter_var($int_a, FILTER_VALIDATE_INT, $options) !== FALSE) {
+    echo "Integer A '$int_a' is considered valid (between 0 and 3).\n";
+}
+if (filter_var($int_b, FILTER_VALIDATE_INT, $options) !== FALSE) {
+    echo "Integer B '$int_b' is considered valid (between 0 and 3).\n";
+}
+if (filter_var($int_c, FILTER_VALIDATE_INT, $options) !== FALSE) {
+    echo "Integer C '$int_c' is considered valid (between 0 and 3).\n";
+}
+
+$options['options']['default'] = 1;
+if (($int_c = filter_var($int_c, FILTER_VALIDATE_INT, $options)) !== FALSE) {
+    echo "Integer C '$int_c' is considered valid (between 0 and 3).";
+}
+?>
+
+   
+```
+
+    Integer A '1' is considered valid (between 0 and 3).
+    Integer C '1' is considered valid (between 0 and 3).
+
+       
+
+</div>
+
+## Sanitization
+
+<div class="example">
+
+<div class="title">
+
+Sanitizing and validating email addresses
+
+</div>
+
+```
+<?php
+$a = 'joe@example.org';
+$b = 'bogus - at - example dot org';
+$c = '(bogus@example.org)';
+
+$sanitized_a = filter_var($a, FILTER_SANITIZE_EMAIL);
+if (filter_var($sanitized_a, FILTER_VALIDATE_EMAIL)) {
+    echo "This (a) sanitized email address is considered valid.\n";
+}
+
+$sanitized_b = filter_var($b, FILTER_SANITIZE_EMAIL);
+if (filter_var($sanitized_b, FILTER_VALIDATE_EMAIL)) {
+    echo "This sanitized email address is considered valid.";
+} else {
+    echo "This (b) sanitized email address is considered invalid.\n";
+}
+
+$sanitized_c = filter_var($c, FILTER_SANITIZE_EMAIL);
+if (filter_var($sanitized_c, FILTER_VALIDATE_EMAIL)) {
+    echo "This (c) sanitized email address is considered valid.\n";
+    echo "Before: $c\n";
+    echo "After:  $sanitized_c\n";
+}
+?>
+
+    
+```
+
+    This (a) sanitized email address is considered valid.
+    This (b) sanitized email address is considered invalid.
+    This (c) sanitized email address is considered valid.
+    Before: (bogus@example.org)
+    After: bogus@example.org
+
+        
+
+</div>

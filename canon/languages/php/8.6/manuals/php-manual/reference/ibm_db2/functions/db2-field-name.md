@@ -1,0 +1,37 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/ibm_db2/functions/db2-field-name.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+db2_field_name
+
+Returns the name of the column in the result set
+
+# Description
+
+    string db2_field_name(resource $stmt, int $column)
+
+Returns the name of the specified column in the result set.
+
+# Parameters
+
+`stmt`  
+Specifies a statement resource containing a result set.
+
+`column`  
+Specifies the column in the result set. This can either be an integer representing the 0-indexed position of the column, or a string containing the name of the column.
+
+# Return Values
+
+Returns a string containing the name of the specified column. If the specified column does not exist in the result set, `db2_field_name` returns `false`.
+
+# See Also
+
+db2_field_display_size
+
+db2_field_num
+
+db2_field_precision
+
+db2_field_scale
+
+db2_field_type
+
+db2_field_width

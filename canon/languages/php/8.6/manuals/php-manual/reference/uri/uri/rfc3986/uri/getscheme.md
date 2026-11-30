@@ -1,0 +1,51 @@
+<!-- Source: PHP Documentation, php/doc-en, reference/uri/uri/rfc3986/uri/getscheme.xml. Licensed CC BY 3.0. Copied for personal reference; not an official PHP release document. -->
+
+Uri\Rfc3986\Uri::getScheme
+
+Retrieve the normalized scheme component
+
+# Description
+
+    string Uri\Rfc3986\Uri::getScheme()
+
+Retrieves the normalized scheme component.
+
+# Parameters
+
+# Return Values
+
+Returns the normalized scheme component as a `string` if the scheme component exists, `null` is returned otherwise.
+
+# Examples
+
+<div id="uri-rfc3986-uri.getscheme.example.basic" class="example">
+
+<div class="title">
+
+Uri\Rfc3986\Uri::getScheme basic example
+
+</div>
+
+```
+<?php
+$uri = new \Uri\Rfc3986\Uri("https://example.com");
+
+echo $uri->getScheme();
+?>
+
+   
+```
+
+    https
+
+       
+
+</div>
+
+# See Also
+
+Uri\Rfc3986\Uri::getRawScheme
+
+Uri\Rfc3986\Uri::withScheme
+
+Uri\WhatWg\Url::getScheme
