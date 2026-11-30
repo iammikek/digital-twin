@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -92,7 +93,9 @@ def _ollama_chat(cfg: SiblingConfig, system: str, user: str) -> str:
     content = message.get("content")
     if not content:
         raise RuntimeError(f"Unexpected Ollama response: {payload!r}")
-    return str(content).strip()
+    # deepseek-r1 and similar reasoning models prefix answers with <think>…</think>.
+    text = re.sub(r"<think>.*?</think>", "", str(content), flags=re.DOTALL)
+    return text.strip()
 
 
 def ask(

@@ -113,3 +113,28 @@ def test_ask_with_pack():
     assert result.mode == "retrieve_only"
     assert result.hits
     assert all(h.chunk.pack_id == "php/7" for h in result.hits)
+
+
+def test_ollama_strips_think_blocks(monkeypatch):
+    import io
+    import json as _json
+
+    from sibling import ask as ask_mod
+
+    body = {"message": {"content": "<think>private reasoning</think>\nUse `unknown` for input."}}
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(
+        ask_mod.urllib.request,
+        "urlopen",
+        lambda req, timeout=120: _Resp(_json.dumps(body).encode("utf-8")),
+    )
+    cfg = load_config()
+    out = ask_mod._ollama_chat(cfg, "sys", "user")
+    assert out == "Use `unknown` for input."

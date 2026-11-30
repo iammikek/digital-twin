@@ -1,0 +1,8 @@
+id: typescript/5
+language: typescript
+version: "5"
+title: TypeScript 5 best practice (sample)
+default: true
+sources:
+  - author notes
+  - TypeScript Handbook (v2), microsoft/TypeScript-Website, CC BY 4.0 — copied to manuals/typescript-handbook/ (see header in each file)

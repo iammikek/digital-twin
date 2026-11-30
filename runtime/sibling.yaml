@@ -11,9 +11,10 @@ retrieval:
 
 generation:
   # "off" | ollama
+  # Set to "ollama" once the Docker container is up (see docker-compose.yml).
   provider: "off"
-  # Used when provider is ollama
-  model: llama3.2
-  endpoint: http://127.0.0.1:11434
+  # Used when provider is ollama. Ollama runs in Docker.
+  model: deepseek-r1:14b
+  endpoint: http://127.0.0.1:11435
   temperature: 0.2
   max_tokens: 800

@@ -1,0 +1,19 @@
+# Ollama inside Docker for digital-sibling synthesis.
+# Host port 11435 avoids clashing with a host Ollama on 11434.
+#
+#   docker compose up -d
+#   docker compose exec ollama ollama pull deepseek-r1:14b
+#
+# Then set runtime/sibling.yaml: generation.endpoint http://127.0.0.1:11435
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: digital-sibling-ollama
+    ports:
+      - "127.0.0.1:11435:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_models:

@@ -33,17 +33,18 @@ sibling ask --pack php/5 --pack php/7 "How did constructors change?" --show-hits
 
 Core path needs no API key. Generation defaults to `off` (ranked canon passages). Without `--pack`, ask searches profession root only so language manuals stay scoped.
 
-### Optional Ollama synthesis
+### Ollama synthesis (Docker)
 
-In `runtime/sibling.yaml`:
+Ollama runs in a container from [`docker-compose.yml`](docker-compose.yml), on host port `11435`:
 
-```yaml
-generation:
-  provider: ollama
-  model: llama3.2
+```bash
+docker compose up -d
+docker compose exec ollama ollama pull deepseek-r1:14b
 ```
 
-Then re-run `sibling ask "…"`.
+In `runtime/sibling.yaml`, set `generation.provider: ollama` (default is `"off"`, ranked passages only). The model is `deepseek-r1:14b` and the endpoint is `http://127.0.0.1:11435`.
+
+Then re-run `sibling ask "…"`. `<think>…</think>` blocks from reasoning models are stripped from the answer.
 
 ## Build your own twin
 
